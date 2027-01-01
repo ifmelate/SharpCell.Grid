@@ -8,7 +8,7 @@ public sealed class GridPainter
 
 Namespace `SharpCell.Grid` · package `SharpCell.Grid`
 
-Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's `Cell.Text` in its style (font, fill, borders, alignment, wrapping, indent), merged areas as one cell, and the active cell. Only the cells inside the viewport are read, so a sheet's size does not matter. Also answers the geometry questions of a grid on screen: where a cell is, what is under a point, where to scroll. With [GridPainter.MeasureText](SharpCell.Grid.GridPainter.md#measuretext) set, text too wide for its cell runs on over empty neighbours, numbers too wide for their column are shortened or shown as `###`, and row headers widen for long row numbers, as in Excel.
+Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's `Cell.Text` in its style (font, fill, pattern or gradient, borders, alignment, wrapping, indent, turned, stacked or shrunk text), text in runs of fonts, merged areas as one cell, and the active cell. Only the cells inside the viewport are read, so a sheet's size does not matter. Also answers the geometry questions of a grid on screen: where a cell is, what is under a point, where to scroll. With [GridPainter.MeasureText](SharpCell.Grid.GridPainter.md#measuretext) set, text too wide for its cell runs on over empty neighbours, numbers too wide for their column are shortened or shown as `###`, and row headers widen for long row numbers, as in Excel.
 
 ## Constructors
 
@@ -101,7 +101,7 @@ The sizes of rows and columns; [SheetLayout.FromWorksheet](SharpCell.Grid.SheetL
 public Func<string, GridFont, double>? MeasureText { get; set; }
 ```
 
-The width in pixels of a line of text in a font. Without it, text is never fitted to its cell, row headers keep [GridPainter.RowHeaderWidth](SharpCell.Grid.GridPainter.md#rowheaderwidth), and Calibri 11's digit width is assumed.
+The width in pixels of a line of text in a font, spaces at its end included. Without it, text is never fitted to its cell, row headers keep [GridPainter.RowHeaderWidth](SharpCell.Grid.GridPainter.md#rowheaderwidth), and Calibri 11's digit width is assumed.
 
 <a id="referencearea"></a>
 ### ReferenceArea

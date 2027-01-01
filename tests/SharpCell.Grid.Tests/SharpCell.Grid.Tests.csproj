@@ -2,6 +2,7 @@
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <OutputType>Exe</OutputType>
+    <DefineConstants Condition="'$(SharpCellPreviewVersion)' != ''">$(DefineConstants);SHARPCELL_PREVIEW</DefineConstants>
     <IsPackable>false</IsPackable>
     <!-- xUnit1051 asks to pass TestContext's token to every API taking one; the library's own token parameters are what is under test. -->
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
@@ -11,10 +12,12 @@
     <PackageReference Include="Avalonia.Skia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="SharpCell.Xlsx" />
+    <PackageReference Include="SharpCell.Testing" Condition="'$(SharpCellPreviewVersion)' != ''" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../../samples/SharpCell.Studio/Studio*.cs" Link="Studio/%(Filename)%(Extension)" />
     <!-- The live demo's workbook, opened in a test: the demo builds for the browser only. -->
     <Compile Include="../../samples/SharpCell.Grid.Demo/Showcase.cs" Link="Controls/Showcase.cs" />
     <ProjectReference Include="../../src/SharpCell.Grid/SharpCell.Grid.csproj" />

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants Condition="'$(SharpCellPreviewVersion)' != ''">$(DefineConstants);SHARPCELL_PREVIEW</DefineConstants>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="SharpCell.Xlsx" />
+    <PackageReference Include="SharpCell.Testing" Condition="'$(SharpCellPreviewVersion)' != ''" />
+    <ProjectReference Include="../../src/SharpCell.Grid.Avalonia/SharpCell.Grid.Avalonia.csproj" />
+    <None Include="../SharpCell.Grid.Sample/budget.xlsx" Link="budget.xlsx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

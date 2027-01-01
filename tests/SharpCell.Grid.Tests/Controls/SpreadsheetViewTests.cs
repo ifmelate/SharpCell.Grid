@@ -117,6 +117,61 @@ public class SpreadsheetViewTests(HeadlessSession session)
         return sheet;
     }
 
+    // Patterns, gradients, rich text, turned, stacked and shrunk text, as SharpCell 0.13 reads them.
+    private static Worksheet Looks()
+    {
+        var workbook = new Workbook();
+        var sheet = workbook.AddSheet("Looks");
+        var accent = CellColor.FromRgb(0x4472C4);
+        var patterns = new[] { CellFillPattern.DarkGray, CellFillPattern.MediumGray, CellFillPattern.LightGray, CellFillPattern.Gray125, CellFillPattern.DarkDown, CellFillPattern.LightUp, CellFillPattern.DarkTrellis, CellFillPattern.LightGrid };
+        for (var i = 0; i < patterns.Length; i++)
+            sheet[1, i + 1].Style = CellStyle.Default with { FillPattern = patterns[i], PatternColor = accent, Fill = CellColor.FromRgb(0xFFF2CC) };
+
+        sheet["A2"].Style = CellStyle.Default with { Gradient = CellGradient.Linear(CellColor.FromRgb(0xFFFFFF), accent) };
+        sheet["B2"].Style = CellStyle.Default with { Gradient = CellGradient.Linear(CellColor.FromRgb(0xFFFFFF), accent, 90) };
+        sheet["C2"].Style = CellStyle.Default with { Gradient = CellGradient.Linear(CellColor.FromRgb(0xFFFFFF), accent, 45) };
+        sheet["D2"].Style = CellStyle.Default with
+        {
+            Gradient = new CellGradient([new GradientStop(0, CellColor.FromRgb(0xFFFFFF)), new GradientStop(1, accent)]) { Type = CellGradientType.Path, Left = 0.5, Right = 0.5, Top = 0.5, Bottom = 0.5 },
+        };
+        sheet.Merge("E2:F2");
+        sheet["E2"].Style = CellStyle.Default with
+        {
+            Gradient = new CellGradient([new GradientStop(0, CellColor.FromRgb(0xC00000)), new GradientStop(0.5, CellColor.FromRgb(0xFFFFFF)), new GradientStop(1, CellColor.FromRgb(0xC00000))]),
+        };
+
+        var bold = CellFont.Default with { Bold = true, Color = CellColor.FromRgb(0xC00000) };
+        sheet["A4"].RichText = new RichText(new TextRun("Area, m"), new TextRun("2", CellFont.Default with { Script = CellFontScript.Superscript }), new TextRun(" and H"), new TextRun("2", CellFont.Default with { Script = CellFontScript.Subscript }), new TextRun("O"));
+        sheet["A5"].RichText = new RichText(new TextRun("Total "), new TextRun("due now", bold), new TextRun(" in "), new TextRun("Georgia", CellFont.Default with { Name = "Georgia", Size = 14, Italic = true }));
+        sheet["E4"].RichText = new RichText(new TextRun("Wrapped "), new TextRun("rich text", bold), new TextRun(" in two lines"));
+        sheet["E4"].Style = CellStyle.Default with { WrapText = true };
+        sheet.SetRowHeight(4, 50);
+
+        sheet["A7"].Value = "Up 45°";
+        sheet["A7"].Style = CellStyle.Default with { TextRotation = 45 };
+        sheet["B7"].Value = "Down";
+        sheet["B7"].Style = CellStyle.Default with { TextRotation = -45, HorizontalAlignment = CellHorizontalAlignment.Center };
+        sheet["C7"].Value = "Upward";
+        sheet["C7"].Style = CellStyle.Default with { TextRotation = 90, HorizontalAlignment = CellHorizontalAlignment.Center };
+        sheet["D7"].Value = "Qtr";
+        sheet["D7"].Style = CellStyle.Default with { VerticalText = true };
+        sheet["E7"].Value = "Shrunk to fit its cell";
+        sheet["E7"].Style = CellStyle.Default with { ShrinkToFit = true };
+        sheet["F7"].Value = 1234567.891;
+        sheet["F7"].NumberFormat = "#,##0.00";
+        sheet["F7"].Style = sheet["F7"].Style with { ShrinkToFit = true };
+        sheet.SetRowHeight(7, 60);
+        return sheet;
+    }
+
+    [Fact]
+    public Task Renders_patterns_gradients_and_rich_text_as_approved() => session.Run(() =>
+    {
+        var (window, _) = Show(Looks(), width: 560, height: 300);
+
+        Snapshot.Match(window.CaptureRenderedFrame(), "looks");
+    });
+
     [Fact]
     public Task Renders_styles_merges_and_sizes_as_approved() => session.Run(() =>
     {

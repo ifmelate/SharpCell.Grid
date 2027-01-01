@@ -316,7 +316,7 @@ public partial class SpreadsheetView : FrameworkElement
 
     private double PixelsPerDip => VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
-    private double Measure(string text, GridFont font) => WpfGridCanvas.Format(text, font, Brushes.Black, PixelsPerDip).Width;
+    private double Measure(string text, GridFont font) => WpfGridCanvas.Format(text, font, Brushes.Black, PixelsPerDip).WidthIncludingTrailingWhitespace;
 
     private void ScrollTo(GridViewport viewport)
     {

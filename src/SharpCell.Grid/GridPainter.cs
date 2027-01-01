@@ -6,8 +6,9 @@ namespace SharpCell.Grid;
 
 /// <summary>
 /// Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's
-/// <see cref="Cell.Text"/> in its style (font, fill, borders, alignment, wrapping, indent), merged
-/// areas as one cell, and the active cell. Only the cells inside the viewport are read, so a
+/// <see cref="Cell.Text"/> in its style (font, fill, pattern or gradient, borders, alignment,
+/// wrapping, indent, turned, stacked or shrunk text), text in runs of fonts, merged areas as one
+/// cell, and the active cell. Only the cells inside the viewport are read, so a
 /// sheet's size does not matter. Also answers the geometry questions of a grid on screen: where a
 /// cell is, what is under a point, where to scroll. With <see cref="MeasureText"/> set, text too
 /// wide for its cell runs on over empty neighbours, numbers too wide for their column are shortened
@@ -115,7 +116,7 @@ public sealed partial class GridPainter
     public double RowHeaderWidth { get; set; } = 40;
 
     /// <summary>
-    /// The width in pixels of a line of text in a font. Without it, text is never fitted to its
+    /// The width in pixels of a line of text in a font, spaces at its end included. Without it, text is never fitted to its
     /// cell, row headers keep <see cref="RowHeaderWidth"/>, and Calibri 11's digit width is assumed.
     /// </summary>
     public Func<string, GridFont, double>? MeasureText { get; set; }
@@ -566,9 +567,7 @@ public sealed partial class GridPainter
         foreach (var merge in frame.Merges)
         {
             var bounds = frame.Bounds(merge);
-            if (sheet[merge.FirstRow, merge.FirstColumn].Style.Fill is { } fill)
-                canvas.FillRectangle(bounds, ColorOf(fill));
-            else
+            if (!PaintFill(canvas, bounds, sheet[merge.FirstRow, merge.FirstColumn].Style))
                 canvas.FillRectangle(new GridRect(bounds.X, bounds.Y, Math.Max(0, bounds.Width - 1), Math.Max(0, bounds.Height - 1)), Theme.Background);
         }
 
@@ -576,8 +575,7 @@ public sealed partial class GridPainter
         {
             if (frame.MergeAt(new CellPosition(row, column)) is not null)
                 continue;
-            if (sheet[row, column].Style.Fill is { } fill)
-                canvas.FillRectangle(frame.Bounds(new CellArea(row, column, row, column)), ColorOf(fill));
+            PaintFill(canvas, frame.Bounds(new CellArea(row, column, row, column)), sheet[row, column].Style);
         }
     }
 
@@ -700,10 +698,11 @@ public sealed partial class GridPainter
         if (MeasureText is not { } measure || cell.Value.Kind != CellValueKind.Text)
             return single;
         var style = cell.Style;
-        if (style.WrapText || style.HorizontalAlignment is CellHorizontalAlignment.Fill or CellHorizontalAlignment.Justify or CellHorizontalAlignment.Distributed)
+        if (style.WrapText || StaysInCell(style) || style.HorizontalAlignment is CellHorizontalAlignment.Fill or CellHorizontalAlignment.Justify or CellHorizontalAlignment.Distributed)
             return single;
 
-        var needed = measure(cell.Text, Font(style.Font)) + 2 * Padding + 1 + Indent(style, frame);
+        var text = Pieces(cell, style) is { } pieces ? Width(pieces, measure) : measure(cell.Text, Font(style.Font));
+        var needed = text + 2 * Padding + 1 + Indent(style, frame);
         var own = Layout.ColumnWidth(column);
         if (needed <= own)
             return single;
@@ -750,7 +749,7 @@ public sealed partial class GridPainter
                 continue;
             for (var column = run.Span.FirstColumn; column < run.Span.LastColumn; column++)
             {
-                if (Layout.ColumnWidth(column) <= 0 || sheet[run.Row, column].Style.Fill is not null)
+                if (Layout.ColumnWidth(column) <= 0 || HasFill(sheet[run.Row, column].Style))
                     continue;
                 var bounds = frame.Bounds(new CellArea(run.Row, column, run.Row, column));
                 canvas.FillRectangle(new GridRect(Math.Floor(bounds.Right) - 1, bounds.Y, 1, Math.Max(0, bounds.Height - 1)), Theme.Background);
@@ -780,14 +779,44 @@ public sealed partial class GridPainter
         var inner = new GridRect(left, bounds.Y, Math.Max(0, right - left), Math.Max(0, bounds.Height - 1));
 
         var font = Font(style.Font);
-        if (value.Kind == CellValueKind.Number && !style.WrapText && MeasureText is { } measure)
+        var color = style.Font.Color is { } own ? ColorOf(own) : Theme.CellText;
+        var vertical = Vertical(style.VerticalAlignment);
+
+        // Stacked text is centred unless aligned otherwise; it and turned text are one piece of
+        // text in the cell's font, never fitted.
+        if (style.VerticalText)
         {
-            var general = cell.NumberFormat.Equals("General", StringComparison.OrdinalIgnoreCase);
-            text = TextFitting.FitNumber(text, value.AsNumber(), general, sheet.Workbook.Culture, inner.Width, t => measure(t, font));
+            var across = style.HorizontalAlignment == CellHorizontalAlignment.General ? GridTextAlignment.Center : alignment;
+            canvas.DrawText(Stacked(text), inner, across, vertical, color, font, wrap: true);
+            return;
         }
 
-        var color = style.Font.Color is { } own ? ColorOf(own) : Theme.CellText;
-        canvas.DrawText(text, inner, alignment, Vertical(style.VerticalAlignment), color, font, style.WrapText);
+        if (style.TextRotation != 0)
+        {
+            canvas.DrawRotatedText(text, inner, alignment, vertical, color, font, style.TextRotation);
+            return;
+        }
+
+        var shrink = style.ShrinkToFit && !style.WrapText;
+        if (MeasureText is { } measure)
+        {
+            if (Pieces(cell, style) is { } pieces)
+            {
+                PaintPieces(canvas, pieces, inner, alignment, vertical, style.WrapText, shrink, measure);
+                return;
+            }
+
+            // Shrinking comes first: a number shrunk to fit is not shortened.
+            if (shrink)
+                font = Shrunk(font, measure(text, font), inner.Width);
+            if (value.Kind == CellValueKind.Number && !style.WrapText)
+            {
+                var general = cell.NumberFormat.Equals("General", StringComparison.OrdinalIgnoreCase);
+                text = TextFitting.FitNumber(text, value.AsNumber(), general, sheet.Workbook.Culture, inner.Width, t => measure(t, font));
+            }
+        }
+
+        canvas.DrawText(text, inner, alignment, vertical, color, font, style.WrapText);
     }
 
     // Excel's General alignment puts numbers (dates too) right, text left, logical values and

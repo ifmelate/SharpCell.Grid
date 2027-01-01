@@ -215,6 +215,15 @@ fill, the four edges of the border and the alignment. Fills lie over the gridlin
 Wrapped text breaks onto more lines inside its cell; an indent moves text away from the edge it
 is aligned to.
 
+![Patterns, gradients, rich text, turned, stacked and shrunk text](../images/looks.png)
+
+A fill can be one of Excel's 17 patterns, drawn in the pattern colour over the fill colour, or a
+gradient: linear at any angle, or from a corner or the centre outwards. Text in runs of different
+fonts (`Cell.RichText`) is drawn run by run, superscript smaller and raised, subscript smaller and
+lowered, and wrapped between words. Turned text is drawn at its angle, stacked text one character
+under another, and text shrunk to fit gets a font small enough for its cell; none of them run on
+over their neighbours.
+
 ## Sizes and merged cells
 
 Column widths and row heights come from the sheet, in pixels as Excel converts them: a width is
@@ -352,7 +361,7 @@ with the edges (`BorderEdges.Outside`, `All`, `Bottom`...) and a `CellBorder` (n
 `SetNumberFormat` with a format code, and `Restyle` with any change of `CellStyle`. An application
 puts them on its own toolbar. Each is one step to undo. A border on one side of a line takes the
 neighbouring cell's edge on the other side off, so the line looks as chosen. Whole rows or columns
-change their cells up to the sheet's used range: SharpCell keeps no styles for rows or columns.
+change their cells up to the sheet's used range.
 `XlsxWriter` saves the new styles and formats.
 
 ## Copying to Excel
@@ -373,6 +382,11 @@ sheet's last used row or column.
 
 - Fonts the system does not have fall back to another font, so sizes follow the font that is used.
 - Double underlines are drawn single; Fill, Justify and Distributed alignment are drawn as left or centred.
+- Pattern fills are drawn after how Excel shows them, not from Excel's own bitmaps. Superscript and
+  subscript take 58% of the size and move by 33% and 8% of it, as LibreOffice draws them. A linear
+  gradient's angle is taken in the cell as a square stretched over it, so 45 degrees runs corner
+  to corner. Turned text is one line, never wrapped, and the runs of rich text are not drawn when
+  it is turned or stacked. None of this is yet compared with Excel.
 - Theme colours with a tint, indent steps and centred text blocked on one side follow the OOXML
   definitions; they are not yet compared with Excel.
 - A merged area across the line of frozen panes is drawn whole from the frozen part.
@@ -447,11 +461,16 @@ string copied = GridClipboard.Text(sheet, selection.Area);
   `WindowsHtml` wraps the HTML in the clipboard format Windows applications read.
 - `IGridCanvas` is what a host implements over its drawing API: fill and stroke rectangles, draw
   lines with a dash pattern, draw text inside bounds, cut off at them, on one line or wrapped.
+  Three more methods have implementations of their own that a host may replace with better ones:
+  `DrawRotatedText` (unturned text without one), `FillLinearGradient` (strips of colour) and
+  `FillPattern` (the two colours blended). Rich text needs nothing more: the painter lays out its
+  runs with `MeasureText` and draws them through `DrawText`.
 
 ## Measuring text
 
-`GridPainter.MeasureText` gives the width of text in a font, from the host's font engine. With it,
-numbers are fitted to their column, text runs on over empty cells, and row headers widen for long
+`GridPainter.MeasureText` gives the width of text in a font, spaces at its end included, from the
+host's font engine. With it, numbers are fitted to their column, text runs on over empty cells,
+text in runs of fonts is laid out and shrunk text gets its size, and row headers widen for long
 row numbers. Without it, nothing is fitted and Calibri 11's digit width (7 pixels) is assumed.
 
 `GridFont` sizes are in device-independent pixels: 11 points are 14.67 pixels at 96 DPI.
@@ -512,7 +531,7 @@ A workbook from Excel looks the same in the grid as in Excel at 100% zoom.
 | Done | Zoom from 10% to 400%, Ctrl or Cmd with the wheel | — |
 | Done | Widths, heights and hidden rows and columns set in the grid are the worksheet's own, so `XlsxWriter` saves them | `XlsxWriter` (0.7.0) |
 
-## Now: 0.5 — formatting and sheets
+## Released: 0.5 — formatting and sheets
 
 | Step | What | Needs from SharpCell |
 |---|---|---|
@@ -520,6 +539,15 @@ A workbook from Excel looks the same in the grid as in Excel at 100% zoom.
 | Done | Inserting and deleting cells that shift the others right or down, with Excel's dialog | `CellRange.Insert`, `CellRange.Delete` (0.11.0) |
 | Done | Changing styles in the grid: bold, italic, underline, fills, font colours, borders and number formats, with Excel's shortcuts | — |
 | Done | More than one sheet in a view, with tabs: switching, adding, Ctrl+Page Up and Ctrl+Page Down; each sheet keeps its selection | — |
+
+## Now: 0.6 — how sheets look in SharpCell 0.13
+
+| Step | What | Needs from SharpCell |
+|---|---|---|
+| Done | Excel's 17 pattern fills, linear and path gradients | `CellStyle.FillPattern`, `PatternColor`, `Gradient` (0.13.0) |
+| Done | Text in runs of fonts, superscript and subscript, wrapped between words | `Cell.RichText`, `CellFont.Script` (0.13.0) |
+| Done | Turned, stacked and shrunk text | `CellStyle.TextRotation`, `VerticalText`, `ShrinkToFit` (0.13.0) |
+| Done | Styles of whole rows and columns from the file, shown in their empty cells | `Worksheet.RowStyle`, `ColumnStyle` (0.13.0) |
 
 ## Later
 
@@ -1538,6 +1566,67 @@ Underlined text.
 
 ---
 
+<!-- page: api/SharpCell.Grid.GridGradientStop.md -->
+
+# GridGradientStop
+
+```csharp
+public readonly struct GridGradientStop
+```
+
+Namespace `SharpCell.Grid` · package `SharpCell.Grid`
+
+A colour of a gradient at a place along it, from 0 (the start) to 1 (the end).
+
+## Constructors
+
+<a id="ctor-double-gridcolor"></a>
+### GridGradientStop(double, GridColor)
+
+```csharp
+public GridGradientStop(double Offset, GridColor Color)
+```
+
+A colour of a gradient at a place along it, from 0 (the start) to 1 (the end).
+
+**Parameters**
+
+- `Offset`: Where the colour is, from 0 to 1.
+- `Color`: The colour.
+
+## Properties
+
+<a id="color"></a>
+### Color
+
+```csharp
+public GridColor Color { get; init; }
+```
+
+The colour.
+
+<a id="offset"></a>
+### Offset
+
+```csharp
+public double Offset { get; init; }
+```
+
+Where the colour is, from 0 to 1.
+
+## Methods
+
+<a id="colorat-ireadonlylist-gridgradientstop-double"></a>
+### ColorAt(IReadOnlyList<GridGradientStop>, double)
+
+```csharp
+public static GridColor ColorAt(IReadOnlyList<GridGradientStop> stops, double offset)
+```
+
+The colour of a gradient at an offset, blended between the stops around it; the stops are in order of offset.
+
+---
+
 <!-- page: api/SharpCell.Grid.GridHit.md -->
 
 # GridHit
@@ -1653,7 +1742,7 @@ public sealed class GridPainter
 
 Namespace `SharpCell.Grid` · package `SharpCell.Grid`
 
-Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's `Cell.Text` in its style (font, fill, borders, alignment, wrapping, indent), merged areas as one cell, and the active cell. Only the cells inside the viewport are read, so a sheet's size does not matter. Also answers the geometry questions of a grid on screen: where a cell is, what is under a point, where to scroll. With [GridPainter.MeasureText](SharpCell.Grid.GridPainter.md#measuretext) set, text too wide for its cell runs on over empty neighbours, numbers too wide for their column are shortened or shown as `###`, and row headers widen for long row numbers, as in Excel.
+Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's `Cell.Text` in its style (font, fill, pattern or gradient, borders, alignment, wrapping, indent, turned, stacked or shrunk text), text in runs of fonts, merged areas as one cell, and the active cell. Only the cells inside the viewport are read, so a sheet's size does not matter. Also answers the geometry questions of a grid on screen: where a cell is, what is under a point, where to scroll. With [GridPainter.MeasureText](SharpCell.Grid.GridPainter.md#measuretext) set, text too wide for its cell runs on over empty neighbours, numbers too wide for their column are shortened or shown as `###`, and row headers widen for long row numbers, as in Excel.
 
 ## Constructors
 
@@ -1746,7 +1835,7 @@ The sizes of rows and columns; [SheetLayout.FromWorksheet](SharpCell.Grid.SheetL
 public Func<string, GridFont, double>? MeasureText { get; set; }
 ```
 
-The width in pixels of a line of text in a font. Without it, text is never fitted to its cell, row headers keep [GridPainter.RowHeaderWidth](SharpCell.Grid.GridPainter.md#rowheaderwidth), and Calibri 11's digit width is assumed.
+The width in pixels of a line of text in a font, spaces at its end included. Without it, text is never fitted to its cell, row headers keep [GridPainter.RowHeaderWidth](SharpCell.Grid.GridPainter.md#rowheaderwidth), and Calibri 11's digit width is assumed.
 
 <a id="referencearea"></a>
 ### ReferenceArea
@@ -1974,6 +2063,75 @@ The parts of a grid a point can fall on.
 | <a id="columnheader"></a>`ColumnHeader` | 1 | A column header, with the column's letter. |
 | <a id="rowheader"></a>`RowHeader` | 2 | A row header, with the row's number. |
 | <a id="corner"></a>`Corner` | 3 | The corner above the row headers, which selects the whole sheet. |
+
+---
+
+<!-- page: api/SharpCell.Grid.GridPattern.md -->
+
+# GridPattern
+
+```csharp
+public readonly struct GridPattern
+```
+
+Namespace `SharpCell.Grid` · package `SharpCell.Grid`
+
+An 8 by 8 pixel pattern of a fill, tiled across it: a set bit is drawn in the pattern's colour, a clear one in the background's, as Excel draws its pattern fills.
+
+## Constructors
+
+<a id="ctor-ulong"></a>
+### GridPattern(ulong)
+
+```csharp
+public GridPattern(ulong Bits)
+```
+
+An 8 by 8 pixel pattern of a fill, tiled across it: a set bit is drawn in the pattern's colour, a clear one in the background's, as Excel draws its pattern fills.
+
+**Parameters**
+
+- `Bits`: The pixels, the top row in the highest byte and the leftmost pixel of a row in its highest bit.
+
+## Properties
+
+<a id="bits"></a>
+### Bits
+
+```csharp
+public ulong Bits { get; init; }
+```
+
+The pixels, the top row in the highest byte and the leftmost pixel of a row in its highest bit.
+
+<a id="coverage"></a>
+### Coverage
+
+```csharp
+public double Coverage { get; }
+```
+
+The share of the tile in the pattern's colour, from 0 to 1.
+
+## Methods
+
+<a id="isset-int-int"></a>
+### IsSet(int, int)
+
+```csharp
+public bool IsSet(int x, int y)
+```
+
+Whether the pixel at a column and row of the tile, each 0 to 7, is in the pattern's colour.
+
+<a id="of-cellfillpattern"></a>
+### Of(CellFillPattern)
+
+```csharp
+public static GridPattern Of(CellFillPattern pattern)
+```
+
+The pixels of one of Excel's patterns; `CellFillPattern.Solid` is all set. Drawn after how Excel shows them, not taken from Excel's own bitmaps.
 
 ---
 
@@ -2634,6 +2792,25 @@ public void DrawLine(double x1, double y1, double x2, double y2, GridColor color
 
 Draws a line, centred on the coordinates. One-pixel lines of the grid lie on pixel centres, such as `x = 63.5`.
 
+<a id="drawrotatedtext-string-gridrect-gridtextalignment-gridverticalalignment-gridcolor-gridfont-double"></a>
+### DrawRotatedText(string, GridRect, GridTextAlignment, GridVerticalAlignment, GridColor, GridFont, double)
+
+```csharp
+public void DrawRotatedText(string text, GridRect bounds, GridTextAlignment alignment, GridVerticalAlignment verticalAlignment, GridColor color, GridFont font, double angle)
+```
+
+Draws one line of text turned by an angle, as Excel's text orientation: the box around the turned text is placed inside the bounds by the alignments, and the text is cut off at them. Without an implementation of its own, a canvas draws the text unturned.
+
+**Parameters**
+
+- `text`: The text.
+- `bounds`: Where the text may be drawn.
+- `alignment`: Where the turned text sits across the bounds.
+- `verticalAlignment`: Where it sits from top to bottom.
+- `color`: The text's colour.
+- `font`: The font.
+- `angle`: The angle in degrees, -90 to 90: positive turns the text counter-clockwise, reading upwards.
+
 <a id="drawtext-string-gridrect-gridtextalignment-gridverticalalignment-gridcolor-gridfont-bool"></a>
 ### DrawText(string, GridRect, GridTextAlignment, GridVerticalAlignment, GridColor, GridFont, bool)
 
@@ -2642,6 +2819,40 @@ public void DrawText(string text, GridRect bounds, GridTextAlignment alignment, 
 ```
 
 Draws text placed inside the bounds and cut off at them: one line, or wrapped onto as many lines as the width needs.
+
+<a id="filllineargradient-gridrect-double-double-double-double-ireadonlylist-gridgradientstop"></a>
+### FillLinearGradient(GridRect, double, double, double, double, IReadOnlyList<GridGradientStop>)
+
+```csharp
+public void FillLinearGradient(GridRect rect, double x1, double y1, double x2, double y2, IReadOnlyList<GridGradientStop> stops)
+```
+
+Fills a rectangle with a gradient from one point to another: the colour is the same along each line at right angles to it, and beyond the points it stays that of the first or last stop. Without an implementation of its own, a canvas fills strips across the gradient.
+
+**Parameters**
+
+- `rect`: The rectangle.
+- `x1`: Where the gradient starts, across.
+- `y1`: Where it starts, down.
+- `x2`: Where it ends, across.
+- `y2`: Where it ends, down.
+- `stops`: The colours, in order of offset.
+
+<a id="fillpattern-gridrect-gridpattern-gridcolor-gridcolor"></a>
+### FillPattern(GridRect, GridPattern, GridColor, GridColor)
+
+```csharp
+public void FillPattern(GridRect rect, GridPattern pattern, GridColor foreground, GridColor background)
+```
+
+Fills a rectangle with a pattern of pixels tiled from the canvas's top-left corner, so that neighbouring cells with the same pattern join up. Without an implementation of its own, a canvas fills the rectangle with the two colours blended by the pattern's coverage.
+
+**Parameters**
+
+- `rect`: The rectangle.
+- `pattern`: The pattern's pixels.
+- `foreground`: The colour of the pattern's set pixels.
+- `background`: The colour of the others.
 
 <a id="fillrectangle-gridrect-gridcolor"></a>
 ### FillRectangle(GridRect, GridColor)

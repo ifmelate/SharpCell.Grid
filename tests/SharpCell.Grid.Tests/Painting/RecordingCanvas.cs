@@ -18,6 +18,15 @@ internal sealed class RecordingCanvas : IGridCanvas
     public void DrawText(string text, GridRect bounds, GridTextAlignment alignment, GridVerticalAlignment verticalAlignment, GridColor color, GridFont font, bool wrap) =>
         Calls.Add(new Text(text, bounds, alignment, verticalAlignment, color, font, wrap));
 
+    public void DrawRotatedText(string text, GridRect bounds, GridTextAlignment alignment, GridVerticalAlignment verticalAlignment, GridColor color, GridFont font, double angle) =>
+        Calls.Add(new RotatedText(text, bounds, alignment, verticalAlignment, color, font, angle));
+
+    public void FillLinearGradient(GridRect rect, double x1, double y1, double x2, double y2, IReadOnlyList<GridGradientStop> stops) =>
+        Calls.Add(new Gradient(rect, x1, y1, x2, y2, [.. stops]));
+
+    public void FillPattern(GridRect rect, GridPattern pattern, GridColor foreground, GridColor background) =>
+        Calls.Add(new Pattern(rect, pattern, foreground, background));
+
     public Text TextOf(string text) => Assert.Single(Texts, t => t.Value == text);
 
     /// <summary>
@@ -45,6 +54,12 @@ internal sealed class RecordingCanvas : IGridCanvas
     public sealed record Stroke(GridRect Rect, GridColor Color, double Thickness);
 
     public sealed record Line(double X1, double Y1, double X2, double Y2, GridColor Color, double Thickness, GridDash Dash);
+
+    public sealed record RotatedText(string Value, GridRect Bounds, GridTextAlignment Alignment, GridVerticalAlignment VerticalAlignment, GridColor Color, GridFont Font, double Angle);
+
+    public sealed record Gradient(GridRect Rect, double X1, double Y1, double X2, double Y2, GridGradientStop[] Stops);
+
+    public sealed record Pattern(GridRect Rect, GridPattern Bits, GridColor Foreground, GridColor Background);
 
     public sealed record Text(string Value, GridRect Bounds, GridTextAlignment Alignment, GridVerticalAlignment VerticalAlignment, GridColor Color, GridFont Font, bool Wrap);
 }

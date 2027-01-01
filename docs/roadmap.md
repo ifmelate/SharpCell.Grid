@@ -49,7 +49,7 @@ A workbook from Excel looks the same in the grid as in Excel at 100% zoom.
 | Done | Zoom from 10% to 400%, Ctrl or Cmd with the wheel | — |
 | Done | Widths, heights and hidden rows and columns set in the grid are the worksheet's own, so `XlsxWriter` saves them | `XlsxWriter` (0.7.0) |
 
-## Now: 0.5 — formatting and sheets
+## Released: 0.5 — formatting and sheets
 
 | Step | What | Needs from SharpCell |
 |---|---|---|
@@ -57,6 +57,15 @@ A workbook from Excel looks the same in the grid as in Excel at 100% zoom.
 | Done | Inserting and deleting cells that shift the others right or down, with Excel's dialog | `CellRange.Insert`, `CellRange.Delete` (0.11.0) |
 | Done | Changing styles in the grid: bold, italic, underline, fills, font colours, borders and number formats, with Excel's shortcuts | — |
 | Done | More than one sheet in a view, with tabs: switching, adding, Ctrl+Page Up and Ctrl+Page Down; each sheet keeps its selection | — |
+
+## Now: 0.6 — how sheets look in SharpCell 0.13
+
+| Step | What | Needs from SharpCell |
+|---|---|---|
+| Done | Excel's 17 pattern fills, linear and path gradients | `CellStyle.FillPattern`, `PatternColor`, `Gradient` (0.13.0) |
+| Done | Text in runs of fonts, superscript and subscript, wrapped between words | `Cell.RichText`, `CellFont.Script` (0.13.0) |
+| Done | Turned, stacked and shrunk text | `CellStyle.TextRotation`, `VerticalText`, `ShrinkToFit` (0.13.0) |
+| Done | Styles of whole rows and columns from the file, shown in their empty cells | `Worksheet.RowStyle`, `ColumnStyle` (0.13.0) |
 
 ## Later
 

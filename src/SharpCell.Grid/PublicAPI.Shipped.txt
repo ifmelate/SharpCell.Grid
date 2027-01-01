@@ -363,3 +363,36 @@ static SharpCell.Grid.SheetLayout.RowHeightFromPixels(double pixels, double zoom
 ~override SharpCell.Grid.GridRect.ToString() -> string
 ~override SharpCell.Grid.GridViewport.Equals(object obj) -> bool
 ~override SharpCell.Grid.GridViewport.ToString() -> string
+SharpCell.Grid.GridGradientStop
+SharpCell.Grid.GridGradientStop.Color.get -> SharpCell.Grid.GridColor
+SharpCell.Grid.GridGradientStop.Color.init -> void
+SharpCell.Grid.GridGradientStop.Deconstruct(out double Offset, out SharpCell.Grid.GridColor Color) -> void
+SharpCell.Grid.GridGradientStop.Equals(SharpCell.Grid.GridGradientStop other) -> bool
+SharpCell.Grid.GridGradientStop.GridGradientStop() -> void
+SharpCell.Grid.GridGradientStop.GridGradientStop(double Offset, SharpCell.Grid.GridColor Color) -> void
+SharpCell.Grid.GridGradientStop.Offset.get -> double
+SharpCell.Grid.GridGradientStop.Offset.init -> void
+SharpCell.Grid.GridPattern
+SharpCell.Grid.GridPattern.Bits.get -> ulong
+SharpCell.Grid.GridPattern.Bits.init -> void
+SharpCell.Grid.GridPattern.Coverage.get -> double
+SharpCell.Grid.GridPattern.Deconstruct(out ulong Bits) -> void
+SharpCell.Grid.GridPattern.Equals(SharpCell.Grid.GridPattern other) -> bool
+SharpCell.Grid.GridPattern.GridPattern() -> void
+SharpCell.Grid.GridPattern.GridPattern(ulong Bits) -> void
+SharpCell.Grid.GridPattern.IsSet(int x, int y) -> bool
+SharpCell.Grid.IGridCanvas.DrawRotatedText(string! text, SharpCell.Grid.GridRect bounds, SharpCell.Grid.GridTextAlignment alignment, SharpCell.Grid.GridVerticalAlignment verticalAlignment, SharpCell.Grid.GridColor color, SharpCell.Grid.GridFont font, double angle) -> void
+SharpCell.Grid.IGridCanvas.FillLinearGradient(SharpCell.Grid.GridRect rect, double x1, double y1, double x2, double y2, System.Collections.Generic.IReadOnlyList<SharpCell.Grid.GridGradientStop>! stops) -> void
+SharpCell.Grid.IGridCanvas.FillPattern(SharpCell.Grid.GridRect rect, SharpCell.Grid.GridPattern pattern, SharpCell.Grid.GridColor foreground, SharpCell.Grid.GridColor background) -> void
+override SharpCell.Grid.GridGradientStop.GetHashCode() -> int
+override SharpCell.Grid.GridPattern.GetHashCode() -> int
+static SharpCell.Grid.GridGradientStop.ColorAt(System.Collections.Generic.IReadOnlyList<SharpCell.Grid.GridGradientStop>! stops, double offset) -> SharpCell.Grid.GridColor
+static SharpCell.Grid.GridGradientStop.operator !=(SharpCell.Grid.GridGradientStop left, SharpCell.Grid.GridGradientStop right) -> bool
+static SharpCell.Grid.GridGradientStop.operator ==(SharpCell.Grid.GridGradientStop left, SharpCell.Grid.GridGradientStop right) -> bool
+static SharpCell.Grid.GridPattern.Of(SharpCell.CellFillPattern pattern) -> SharpCell.Grid.GridPattern
+static SharpCell.Grid.GridPattern.operator !=(SharpCell.Grid.GridPattern left, SharpCell.Grid.GridPattern right) -> bool
+static SharpCell.Grid.GridPattern.operator ==(SharpCell.Grid.GridPattern left, SharpCell.Grid.GridPattern right) -> bool
+~override SharpCell.Grid.GridGradientStop.Equals(object obj) -> bool
+~override SharpCell.Grid.GridGradientStop.ToString() -> string
+~override SharpCell.Grid.GridPattern.Equals(object obj) -> bool
+~override SharpCell.Grid.GridPattern.ToString() -> string

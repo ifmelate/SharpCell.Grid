@@ -45,11 +45,16 @@ string copied = GridClipboard.Text(sheet, selection.Area);
   `WindowsHtml` wraps the HTML in the clipboard format Windows applications read.
 - `IGridCanvas` is what a host implements over its drawing API: fill and stroke rectangles, draw
   lines with a dash pattern, draw text inside bounds, cut off at them, on one line or wrapped.
+  Three more methods have implementations of their own that a host may replace with better ones:
+  `DrawRotatedText` (unturned text without one), `FillLinearGradient` (strips of colour) and
+  `FillPattern` (the two colours blended). Rich text needs nothing more: the painter lays out its
+  runs with `MeasureText` and draws them through `DrawText`.
 
 ## Measuring text
 
-`GridPainter.MeasureText` gives the width of text in a font, from the host's font engine. With it,
-numbers are fitted to their column, text runs on over empty cells, and row headers widen for long
+`GridPainter.MeasureText` gives the width of text in a font, spaces at its end included, from the
+host's font engine. With it, numbers are fitted to their column, text runs on over empty cells,
+text in runs of fonts is laid out and shrunk text gets its size, and row headers widen for long
 row numbers. Without it, nothing is fitted and Calibri 11's digit width (7 pixels) is assumed.
 
 `GridFont` sizes are in device-independent pixels: 11 points are 14.67 pixels at 96 DPI.

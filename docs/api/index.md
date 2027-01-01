@@ -18,10 +18,12 @@ Every public type of the SharpCell.Grid packages. Each page lists the type's mem
 | [GridEdit](SharpCell.Grid.GridEdit.md) | A change made through a [GridEditor](SharpCell.Grid.GridEditor.md). |
 | [GridEditor](SharpCell.Grid.GridEditor.md) | Changes a workbook as people change it in Excel: typing into cells, Delete, pasting text copied from Excel, copying and moving cells, the fill handle, inserting and deleting rows and columns, column widths and row heights. |
 | [GridFont](SharpCell.Grid.GridFont.md) | A font to draw text with; the size is in pixels, not points. |
+| [GridGradientStop](SharpCell.Grid.GridGradientStop.md) | A colour of a gradient at a place along it, from 0 (the start) to 1 (the end). |
 | [GridHit](SharpCell.Grid.GridHit.md) | What is under a point of the grid. |
 | [GridNavigation](SharpCell.Grid.GridNavigation.md) | How the active cell moves on a sheet, as in Excel: a merged area counts as one cell. |
-| [GridPainter](SharpCell.Grid.GridPainter.md) | Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's `Cell.Text` in its style (font, fill, borders, alignment, wrapping, indent), merged areas as one cell, and the active cell. |
+| [GridPainter](SharpCell.Grid.GridPainter.md) | Paints a worksheet the way Excel shows it: column and row headers, gridlines, each cell's `Cell.Text` in its style (font, fill, pattern or gradient, borders, alignment, wrapping, indent, turned, stacked or shrunk text), text in runs of fonts, merged areas as one cell, and the active cell. |
 | [GridPart](SharpCell.Grid.GridPart.md) | The parts of a grid a point can fall on. |
+| [GridPattern](SharpCell.Grid.GridPattern.md) | An 8 by 8 pixel pattern of a fill, tiled across it: a set bit is drawn in the pattern's colour, a clear one in the background's, as Excel draws its pattern fills. |
 | [GridRect](SharpCell.Grid.GridRect.md) | A rectangle in device-independent pixels. |
 | [GridSelection](SharpCell.Grid.GridSelection.md) | The selected cells, as in Excel: a rectangle of cells and the active cell inside it. |
 | [GridTextAlignment](SharpCell.Grid.GridTextAlignment.md) | Where text sits across its bounds. |

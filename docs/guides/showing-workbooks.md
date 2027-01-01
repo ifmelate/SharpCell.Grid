@@ -21,6 +21,15 @@ fill, the four edges of the border and the alignment. Fills lie over the gridlin
 Wrapped text breaks onto more lines inside its cell; an indent moves text away from the edge it
 is aligned to.
 
+![Patterns, gradients, rich text, turned, stacked and shrunk text](../images/looks.png)
+
+A fill can be one of Excel's 17 patterns, drawn in the pattern colour over the fill colour, or a
+gradient: linear at any angle, or from a corner or the centre outwards. Text in runs of different
+fonts (`Cell.RichText`) is drawn run by run, superscript smaller and raised, subscript smaller and
+lowered, and wrapped between words. Turned text is drawn at its angle, stacked text one character
+under another, and text shrunk to fit gets a font small enough for its cell; none of them run on
+over their neighbours.
+
 ## Sizes and merged cells
 
 Column widths and row heights come from the sheet, in pixels as Excel converts them: a width is
@@ -158,7 +167,7 @@ with the edges (`BorderEdges.Outside`, `All`, `Bottom`...) and a `CellBorder` (n
 `SetNumberFormat` with a format code, and `Restyle` with any change of `CellStyle`. An application
 puts them on its own toolbar. Each is one step to undo. A border on one side of a line takes the
 neighbouring cell's edge on the other side off, so the line looks as chosen. Whole rows or columns
-change their cells up to the sheet's used range: SharpCell keeps no styles for rows or columns.
+change their cells up to the sheet's used range.
 `XlsxWriter` saves the new styles and formats.
 
 ## Copying to Excel
@@ -179,6 +188,11 @@ sheet's last used row or column.
 
 - Fonts the system does not have fall back to another font, so sizes follow the font that is used.
 - Double underlines are drawn single; Fill, Justify and Distributed alignment are drawn as left or centred.
+- Pattern fills are drawn after how Excel shows them, not from Excel's own bitmaps. Superscript and
+  subscript take 58% of the size and move by 33% and 8% of it, as LibreOffice draws them. A linear
+  gradient's angle is taken in the cell as a square stretched over it, so 45 degrees runs corner
+  to corner. Turned text is one line, never wrapped, and the runs of rich text are not drawn when
+  it is turned or stacked. None of this is yet compared with Excel.
 - Theme colours with a tint, indent steps and centred text blocked on one side follow the OOXML
   definitions; they are not yet compared with Excel.
 - A merged area across the line of frozen panes is drawn whole from the frozen part.

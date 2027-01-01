@@ -13,9 +13,14 @@
     <PackageVersion Include="Markdig" Version="1.5.1" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="SharpCell" Version="0.12.0" />
+    <PackageVersion Include="SharpCell" Version="0.13.0" />
     <PackageVersion Include="System.Reflection.MetadataLoadContext" Version="10.0.14" />
-    <PackageVersion Include="SharpCell.Xlsx" Version="0.12.0" />
+    <PackageVersion Include="SharpCell.Xlsx" Version="0.13.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.2" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SharpCellPreviewVersion)' != ''">
+    <PackageVersion Update="SharpCell" Version="$(SharpCellPreviewVersion)" />
+    <PackageVersion Update="SharpCell.Xlsx" Version="$(SharpCellPreviewVersion)" />
+    <PackageVersion Include="SharpCell.Testing" Version="$(SharpCellPreviewVersion)" />
   </ItemGroup>
 </Project>
