@@ -45,7 +45,7 @@ internal sealed class WpfGridCanvas : IGridCanvas
             };
         }
 
-        var width = wrap ? bounds.Width : formatted.Width;
+        var width = wrap ? bounds.Width : formatted.WidthIncludingTrailingWhitespace;
         var x = wrap ? bounds.X : alignment switch
         {
             GridTextAlignment.Left => bounds.X,
@@ -64,6 +64,101 @@ internal sealed class WpfGridCanvas : IGridCanvas
         context.DrawText(formatted, new Point(Math.Round(x), Math.Round(y)));
         context.Pop();
     }
+
+    public void DrawRotatedText(string text, GridRect bounds, GridTextAlignment alignment, GridVerticalAlignment verticalAlignment, GridColor color, GridFont font, double angle)
+    {
+        if (bounds.Width <= 0 || bounds.Height <= 0)
+            return;
+
+        // The box around the turned text is placed by the alignments; the text turns about its centre.
+        var formatted = Format(text, font, Brush(color), pixelsPerDip);
+        var (width, height) = (formatted.Width, formatted.Height);
+        var radians = angle * Math.PI / 180;
+        var (cos, sin) = (Math.Abs(Math.Cos(radians)), Math.Abs(Math.Sin(radians)));
+        var (boxWidth, boxHeight) = (width * cos + height * sin, width * sin + height * cos);
+        var x = alignment switch
+        {
+            GridTextAlignment.Left => bounds.X + boxWidth / 2,
+            GridTextAlignment.Right => bounds.Right - boxWidth / 2,
+            _ => bounds.X + bounds.Width / 2,
+        };
+        var y = verticalAlignment switch
+        {
+            GridVerticalAlignment.Top => bounds.Y + boxHeight / 2,
+            GridVerticalAlignment.Bottom => bounds.Bottom - boxHeight / 2,
+            _ => bounds.Y + bounds.Height / 2,
+        };
+
+        // WPF turns clockwise for a positive angle, Excel counter-clockwise.
+        var turn = Matrix.Identity;
+        turn.Translate(-width / 2, -height / 2);
+        turn.Rotate(-angle);
+        turn.Translate(x, y);
+        context.PushClip(new RectangleGeometry(ToRect(bounds)));
+        context.PushTransform(new MatrixTransform(turn));
+        context.DrawText(formatted, default);
+        context.Pop();
+        context.Pop();
+    }
+
+    public void FillLinearGradient(GridRect rect, double x1, double y1, double x2, double y2, IReadOnlyList<GridGradientStop> stops)
+    {
+        if (rect.Width <= 0 || rect.Height <= 0)
+            return;
+        var gradientStops = new GradientStopCollection();
+        foreach (var stop in stops)
+            gradientStops.Add(new System.Windows.Media.GradientStop(ToColor(stop.Color), stop.Offset));
+        var brush = new LinearGradientBrush(gradientStops, new Point(x1, y1), new Point(x2, y2)) { MappingMode = BrushMappingMode.Absolute };
+        brush.Freeze();
+        context.DrawRectangle(brush, null, ToRect(rect));
+    }
+
+    public void FillPattern(GridRect rect, GridPattern pattern, GridColor foreground, GridColor background)
+    {
+        if (rect.Width <= 0 || rect.Height <= 0)
+            return;
+        context.DrawRectangle(PatternBrush(pattern, foreground, background), null, ToRect(rect));
+    }
+
+    private const int PatternSize = 8;
+
+    private readonly Dictionary<(GridPattern, GridColor, GridColor), DrawingBrush> patternBrushes = new();
+
+    // A tile of square pixels, repeated from the canvas's top-left corner, its edges never smoothed.
+    private DrawingBrush PatternBrush(GridPattern pattern, GridColor foreground, GridColor background)
+    {
+        if (patternBrushes.TryGetValue((pattern, foreground, background), out var brush))
+            return brush;
+
+        var pixels = new GeometryGroup();
+        for (var y = 0; y < PatternSize; y++)
+        {
+            for (var x = 0; x < PatternSize; x++)
+            {
+                if (pattern.IsSet(x, y))
+                    pixels.Children.Add(new RectangleGeometry(new Rect(x, y, 1, 1)));
+            }
+        }
+
+        var tile = new DrawingGroup();
+        tile.Children.Add(new GeometryDrawing(Brush(background), null, new RectangleGeometry(new Rect(0, 0, PatternSize, PatternSize))));
+        tile.Children.Add(new GeometryDrawing(Brush(foreground), null, pixels));
+        RenderOptions.SetEdgeMode(tile, EdgeMode.Aliased);
+        brush = new DrawingBrush(tile)
+        {
+            TileMode = TileMode.Tile,
+            Stretch = Stretch.None,
+            Viewbox = new Rect(0, 0, PatternSize, PatternSize),
+            ViewboxUnits = BrushMappingMode.Absolute,
+            Viewport = new Rect(0, 0, PatternSize, PatternSize),
+            ViewportUnits = BrushMappingMode.Absolute,
+        };
+        brush.Freeze();
+        patternBrushes[(pattern, foreground, background)] = brush;
+        return brush;
+    }
+
+    private static Color ToColor(GridColor color) => Color.FromArgb(color.A, color.R, color.G, color.B);
 
     /// <summary>Lays out text in a font, for drawing or for measuring.</summary>
     public static FormattedText Format(string text, GridFont font, Brush brush, double pixelsPerDip)

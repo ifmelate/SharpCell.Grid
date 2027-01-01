@@ -8,3 +8,22 @@ BenchmarkDotNet.Artifacts/
 .claude/worktrees/
 artifacts/
 *.received.png
+
+# Local settings, credentials and build outputs
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.nupkg
+*.snupkg
+*.binlog
+*.trx
+TestResults/
+__pycache__/
+node_modules/
+.claude/settings.local.json
+.codex/
+/local-packages/

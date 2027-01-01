@@ -329,7 +329,7 @@ public partial class SpreadsheetView : Control
 
     private sealed record SheetState(GridSelection Selection, Vector Offset);
 
-    private static double Measure(string text, GridFont font) => AvaloniaGridCanvas.Format(text, font, null).Width;
+    private static double Measure(string text, GridFont font) => AvaloniaGridCanvas.Format(text, font, null).WidthIncludingTrailingWhitespace;
 
     private void ScrollTo(GridViewport viewport)
     {

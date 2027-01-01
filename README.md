@@ -13,6 +13,8 @@ after each change, and copied with their styles, ready to paste into Excel. Colu
 resized, fitted, inserted, deleted and hidden, the fill handle continues series and copies
 formulas, and the view zooms. Only the visible cells are read, so a sheet of a million rows scrolls like an empty one.
 
+[SharpCell Studio](samples/SharpCell.Studio/README.md) is a desktop sample for inspecting formulas, tracing errors and comparing workbooks. Its local preview also runs model tests and profiles calculations.
+
 **[Try it in your browser](https://ifmelate.github.io/SharpCell.Grid/demo/)**: open your own .xlsx file; it is read on your computer and never uploaded.
 
 Status: 0.x, viewing, selecting, copying to Excel, editing, the fill handle, rows and columns

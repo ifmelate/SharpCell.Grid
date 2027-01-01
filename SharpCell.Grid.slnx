@@ -8,6 +8,7 @@
     <Project Path="tools/SharpCell.Grid.Docs/SharpCell.Grid.Docs.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/SharpCell.Studio/SharpCell.Studio.csproj" />
     <Project Path="samples/SharpCell.Grid.Demo/SharpCell.Grid.Demo.csproj" />
     <Project Path="samples/SharpCell.Grid.Sample/SharpCell.Grid.Sample.csproj" />
     <Project Path="samples/SharpCell.Grid.WpfSample/SharpCell.Grid.WpfSample.csproj" />

@@ -21,6 +21,25 @@ public void DrawLine(double x1, double y1, double x2, double y2, GridColor color
 
 Draws a line, centred on the coordinates. One-pixel lines of the grid lie on pixel centres, such as `x = 63.5`.
 
+<a id="drawrotatedtext-string-gridrect-gridtextalignment-gridverticalalignment-gridcolor-gridfont-double"></a>
+### DrawRotatedText(string, GridRect, GridTextAlignment, GridVerticalAlignment, GridColor, GridFont, double)
+
+```csharp
+public void DrawRotatedText(string text, GridRect bounds, GridTextAlignment alignment, GridVerticalAlignment verticalAlignment, GridColor color, GridFont font, double angle)
+```
+
+Draws one line of text turned by an angle, as Excel's text orientation: the box around the turned text is placed inside the bounds by the alignments, and the text is cut off at them. Without an implementation of its own, a canvas draws the text unturned.
+
+**Parameters**
+
+- `text`: The text.
+- `bounds`: Where the text may be drawn.
+- `alignment`: Where the turned text sits across the bounds.
+- `verticalAlignment`: Where it sits from top to bottom.
+- `color`: The text's colour.
+- `font`: The font.
+- `angle`: The angle in degrees, -90 to 90: positive turns the text counter-clockwise, reading upwards.
+
 <a id="drawtext-string-gridrect-gridtextalignment-gridverticalalignment-gridcolor-gridfont-bool"></a>
 ### DrawText(string, GridRect, GridTextAlignment, GridVerticalAlignment, GridColor, GridFont, bool)
 
@@ -29,6 +48,40 @@ public void DrawText(string text, GridRect bounds, GridTextAlignment alignment, 
 ```
 
 Draws text placed inside the bounds and cut off at them: one line, or wrapped onto as many lines as the width needs.
+
+<a id="filllineargradient-gridrect-double-double-double-double-ireadonlylist-gridgradientstop"></a>
+### FillLinearGradient(GridRect, double, double, double, double, IReadOnlyList<GridGradientStop>)
+
+```csharp
+public void FillLinearGradient(GridRect rect, double x1, double y1, double x2, double y2, IReadOnlyList<GridGradientStop> stops)
+```
+
+Fills a rectangle with a gradient from one point to another: the colour is the same along each line at right angles to it, and beyond the points it stays that of the first or last stop. Without an implementation of its own, a canvas fills strips across the gradient.
+
+**Parameters**
+
+- `rect`: The rectangle.
+- `x1`: Where the gradient starts, across.
+- `y1`: Where it starts, down.
+- `x2`: Where it ends, across.
+- `y2`: Where it ends, down.
+- `stops`: The colours, in order of offset.
+
+<a id="fillpattern-gridrect-gridpattern-gridcolor-gridcolor"></a>
+### FillPattern(GridRect, GridPattern, GridColor, GridColor)
+
+```csharp
+public void FillPattern(GridRect rect, GridPattern pattern, GridColor foreground, GridColor background)
+```
+
+Fills a rectangle with a pattern of pixels tiled from the canvas's top-left corner, so that neighbouring cells with the same pattern join up. Without an implementation of its own, a canvas fills the rectangle with the two colours blended by the pattern's coverage.
+
+**Parameters**
+
+- `rect`: The rectangle.
+- `pattern`: The pattern's pixels.
+- `foreground`: The colour of the pattern's set pixels.
+- `background`: The colour of the others.
 
 <a id="fillrectangle-gridrect-gridcolor"></a>
 ### FillRectangle(GridRect, GridColor)
